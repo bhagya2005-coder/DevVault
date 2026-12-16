@@ -19,6 +19,12 @@ from django.contrib import admin
 from django.urls import path
 from .views import health_check
 
+
+admin.site.site_header = "DevVault Administration"
+admin.site.site_title = "DevVault Admin"
+admin.site.index_title = "DevVault Management Dashboard"
+
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/health/', health_check),
