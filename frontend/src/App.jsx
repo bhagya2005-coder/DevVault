@@ -19,6 +19,8 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
+import Workspaces from "./pages/Workspaces";
+import WorkspaceDetails from "./pages/WorkspaceDetails";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
 import GuestRoute from "./routes/GuestRoute";
@@ -110,7 +112,7 @@ function App() {
             element={<Home />}
           />
 
-          {/* Guest-only routes */}
+          {/* Guest routes */}
           <Route element={<GuestRoute />}>
 
             <Route
@@ -136,6 +138,16 @@ function App() {
             <Route
               path="/profile"
               element={<Profile />}
+            />
+
+            <Route
+              path="/workspaces"
+              element={<Workspaces />}
+            />
+
+            <Route
+              path="/workspaces/:id"
+              element={<WorkspaceDetails />}
             />
 
           </Route>

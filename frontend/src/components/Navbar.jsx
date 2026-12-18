@@ -7,6 +7,7 @@ import {
 import {
   CodeXml,
   LayoutDashboard,
+  Layers,
   UserCircle,
   LogOut,
   LoaderCircle,
@@ -72,11 +73,13 @@ function Navbar() {
           to={isAuthenticated ? "/dashboard" : "/"}
           className="flex items-center gap-2 text-indigo-400"
         >
+
           <CodeXml size={28} />
 
           <span className="text-2xl font-bold">
             DevVault
           </span>
+
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -88,12 +91,21 @@ function Navbar() {
             />
           ) : isAuthenticated ? (
             <>
+
               <NavLink
                 to="/dashboard"
                 className={navLinkClass}
               >
                 <LayoutDashboard size={17} />
                 Dashboard
+              </NavLink>
+
+              <NavLink
+                to="/workspaces"
+                className={navLinkClass}
+              >
+                <Layers size={17} />
+                Workspaces
               </NavLink>
 
               <NavLink
@@ -107,14 +119,16 @@ function Navbar() {
               <button
                 onClick={handleLogout}
                 disabled={isLoading}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/10 disabled:opacity-50"
               >
                 <LogOut size={17} />
                 Logout
               </button>
+
             </>
           ) : (
             <>
+
               <NavLink
                 to="/"
                 end
@@ -136,6 +150,7 @@ function Navbar() {
               >
                 Register
               </NavLink>
+
             </>
           )}
 
