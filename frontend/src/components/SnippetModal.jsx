@@ -1,17 +1,38 @@
 import { useState, lazy, Suspense } from "react";
-import { X, Save, LoaderCircle, CodeXml } from "lucide-react";
+
+import {
+  X,
+  Save,
+  LoaderCircle,
+  CodeXml,
+  Folder,
+  Tag,
+  Check,
+} from "lucide-react";
+
 import Input from "./Input";
 import { languages } from "../constants/languages";
 import { parseApiError } from "../utils/errorHandler";
 
 const CodeEditor = lazy(() => import("./CodeEditor"));
 
-function SnippetModal({ snippet = null, onClose, onSave }) {
+function SnippetModal({
+  snippet = null,
+  collections = [],
+  tags = [],
+  defaultCollection = "",
+  onClose,
+  onSave,
+}) {
   const [formData, setFormData] = useState({
     title: snippet?.title || "",
     description: snippet?.description || "",
     language: snippet?.language || "python",
     code: snippet?.code || "",
+    collection: snippet
+      ? String(snippet.collection ?? "")
+      : String(defaultCollection || ""),
+    tags: snippet?.tags || [],
     change_message: "",
   });
 
@@ -45,19 +66,35 @@ function SnippetModal({ snippet = null, onClose, onSave }) {
     }));
   };
 
+  const toggleTag = (tagId) => {
+    setFormData((prev) => ({
+      ...prev,
+      tags: prev.tags.includes(tagId)
+        ? prev.tags.filter((id) => id !== tagId)
+        : [...prev.tags, tagId],
+    }));
+
+    setErrors((prev) => ({
+      ...prev,
+      tags: "",
+    }));
+  };
+
   const validate = () => {
     const newErrors = {};
 
     if (!formData.title.trim()) {
       newErrors.title = "Title is required.";
     } else if (formData.title.trim().length > 200) {
-      newErrors.title = "Title cannot exceed 200 characters.";
+      newErrors.title =
+        "Title cannot exceed 200 characters.";
     }
 
     if (!formData.code.trim()) {
       newErrors.code = "Code is required.";
     } else if (formData.code.length > 100000) {
-      newErrors.code = "Code cannot exceed 100000 characters.";
+      newErrors.code =
+        "Code cannot exceed 100000 characters.";
     }
 
     if (!formData.language) {
@@ -80,7 +117,6 @@ function SnippetModal({ snippet = null, onClose, onSave }) {
     setGeneralError("");
 
     const validationErrors = validate();
-
     setErrors(validationErrors);
 
     if (Object.keys(validationErrors).length > 0) {
@@ -95,6 +131,10 @@ function SnippetModal({ snippet = null, onClose, onSave }) {
         description: formData.description.trim(),
         language: formData.language,
         code: formData.code,
+        collection: formData.collection
+          ? Number(formData.collection)
+          : null,
+        tags: formData.tags,
         change_message: formData.change_message.trim(),
       });
 
@@ -110,18 +150,12 @@ function SnippetModal({ snippet = null, onClose, onSave }) {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
-      onClick={() => {
-        if (!isSaving) onClose();
-      }}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="snippet-modal-title"
         className="w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-slate-700 px-6 py-5">
           <div className="flex items-center gap-3">
@@ -141,9 +175,7 @@ function SnippetModal({ snippet = null, onClose, onSave }) {
               </h2>
 
               <p className="text-sm text-slate-400 mt-1">
-                {snippet
-                  ? "Update your reusable code snippet."
-                  : "Save and organize reusable code."}
+                Save and organize reusable code.
               </p>
             </div>
           </div>
@@ -153,7 +185,7 @@ function SnippetModal({ snippet = null, onClose, onSave }) {
             aria-label="Close dialog"
             onClick={onClose}
             disabled={isSaving}
-            className="p-2 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white disabled:opacity-50"
+            className="p-2 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white"
           >
             <X size={22} />
           </button>
@@ -206,44 +238,135 @@ function SnippetModal({ snippet = null, onClose, onSave }) {
             )}
           </div>
 
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label
+                htmlFor="snippet-language"
+                className="block text-sm font-medium text-slate-300 mb-2"
+              >
+                Programming Language
+              </label>
+
+              <select
+                id="snippet-language"
+                name="language"
+                value={formData.language}
+                onChange={handleChange}
+                disabled={isSaving}
+                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-sm outline-none focus:border-indigo-500"
+              >
+                {languages.map((language) => (
+                  <option
+                    key={language.value}
+                    value={language.value}
+                  >
+                    {language.label}
+                  </option>
+                ))}
+              </select>
+
+              {errors.language && (
+                <p className="text-red-400 text-xs mt-1">
+                  {errors.language}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="snippet-collection"
+                className="flex items-center gap-2 text-sm font-medium text-slate-300 mb-2"
+              >
+                <Folder size={16} />
+                Collection
+              </label>
+
+              <select
+                id="snippet-collection"
+                name="collection"
+                value={formData.collection}
+                onChange={handleChange}
+                disabled={isSaving}
+                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-sm outline-none focus:border-indigo-500"
+              >
+                <option value="">Unassigned</option>
+
+                {collections.map((collection) => (
+                  <option
+                    key={collection.id}
+                    value={collection.id}
+                  >
+                    {collection.name}
+                  </option>
+                ))}
+              </select>
+
+              {errors.collection && (
+                <p className="text-red-400 text-xs mt-1">
+                  {errors.collection}
+                </p>
+              )}
+            </div>
+          </div>
+
           <div>
-            <label
-              htmlFor="snippet-language"
-              className="block text-sm font-medium text-slate-300 mb-2"
-            >
-              Programming Language
-            </label>
+            <div className="flex items-center gap-2 text-sm font-medium text-slate-300 mb-3">
+              <Tag size={16} />
+              Tags
+              <span className="text-xs text-slate-500">
+                ({formData.tags.length} selected)
+              </span>
+            </div>
 
-            <select
-              id="snippet-language"
-              name="language"
-              value={formData.language}
-              onChange={handleChange}
-              disabled={isSaving}
-              className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-sm outline-none focus:border-indigo-500"
-            >
-              {languages.map((language) => (
-                <option
-                  key={language.value}
-                  value={language.value}
-                >
-                  {language.label}
-                </option>
-              ))}
-            </select>
+            {tags.length === 0 ? (
+              <p className="text-sm text-slate-500">
+                Create tags from the Collections tab first.
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {tags.map((tag) => {
+                  const selected = formData.tags.includes(
+                    tag.id
+                  );
 
-            {errors.language && (
-              <p className="text-red-400 text-xs mt-1">
-                {errors.language}
+                  return (
+                    <button
+                      key={tag.id}
+                      type="button"
+                      aria-pressed={selected}
+                      disabled={isSaving}
+                      onClick={() => toggleTag(tag.id)}
+                      className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs border ${
+                        selected
+                          ? "bg-indigo-500/20 border-indigo-500 text-indigo-300"
+                          : "bg-slate-800 border-slate-700 text-slate-400 hover:border-indigo-500"
+                      }`}
+                    >
+                      {selected ? (
+                        <Check size={14} />
+                      ) : (
+                        <Tag size={14} />
+                      )}
+
+                      {tag.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {errors.tags && (
+              <p className="text-red-400 text-xs mt-2">
+                {errors.tags}
               </p>
             )}
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-sm font-medium text-slate-300">
+              <span className="text-sm font-medium text-slate-300">
                 Source Code
-              </label>
+              </span>
 
               <span className="text-xs text-slate-500">
                 {formData.code.length} characters

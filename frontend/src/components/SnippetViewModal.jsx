@@ -9,10 +9,11 @@ import {
   Calendar,
   History,
   LoaderCircle,
+  Folder,
+  Tag,
 } from "lucide-react";
 
 import toast from "react-hot-toast";
-
 import { getLanguage } from "../constants/languages";
 
 const CodeEditor = lazy(() => import("./CodeEditor"));
@@ -30,18 +31,14 @@ function SnippetViewModal({
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(snippet.code);
-
       toast.success("Code copied to clipboard!");
     } catch {
       toast.error("Unable to copy code.");
     }
   };
 
-  const formatDate = (date) => {
-    if (!date) return "Unknown";
-
-    return new Date(date).toLocaleString();
-  };
+  const formatDate = (date) =>
+    date ? new Date(date).toLocaleString() : "Unknown";
 
   return (
     <div
@@ -89,7 +86,6 @@ function SnippetViewModal({
 
                 <span className="flex items-center gap-1.5 bg-indigo-500/10 text-indigo-400 px-3 py-1 rounded-full text-xs">
                   <History size={14} />
-
                   Version {snippet.version_number || 1}
                 </span>
               </div>
@@ -122,18 +118,53 @@ function SnippetViewModal({
           <div className="flex flex-wrap items-center gap-5 text-sm text-slate-400">
             <div className="flex items-center gap-2">
               <User size={17} />
-
-              <span>
-                {snippet.author_name || "Unknown author"}
-              </span>
+              {snippet.author_name || "Unknown author"}
             </div>
 
             <div className="flex items-center gap-2">
               <Calendar size={17} />
+              Created: {formatDate(snippet.created_at)}
+            </div>
+          </div>
+
+          <div className="bg-slate-800 border border-slate-700 rounded-xl p-4 space-y-3">
+            <div className="flex items-center gap-2 text-sm">
+              <Folder
+                size={18}
+                className="text-indigo-400"
+              />
+
+              <span className="text-slate-400">
+                Collection:
+              </span>
 
               <span>
-                Created: {formatDate(snippet.created_at)}
+                {snippet.collection_name || "Unassigned"}
               </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <Tag
+                size={18}
+                className="text-indigo-400"
+              />
+
+              <span className="text-slate-400">Tags:</span>
+
+              {snippet.tag_details?.length > 0 ? (
+                snippet.tag_details.map((tag) => (
+                  <span
+                    key={tag.id}
+                    className="bg-indigo-500/10 text-indigo-300 rounded-full px-3 py-1 text-xs"
+                  >
+                    {tag.name}
+                  </span>
+                ))
+              ) : (
+                <span className="text-slate-500">
+                  No tags
+                </span>
+              )}
             </div>
           </div>
 
@@ -160,7 +191,6 @@ function SnippetViewModal({
                     size={22}
                     className="animate-spin"
                   />
-
                   Loading code editor...
                 </div>
               }
@@ -194,7 +224,6 @@ function SnippetViewModal({
                 className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 rounded-lg px-5 py-3 font-semibold text-white"
               >
                 <Pencil size={18} />
-
                 Edit Snippet
               </button>
             )}
