@@ -22,11 +22,13 @@ import toast from "react-hot-toast";
 
 import LoadingScreen from "../components/LoadingScreen";
 import WorkspaceModal from "../components/WorkspaceModal";
+import MembersPanel from "../components/MembersPanel";
 
 import workspaceService from "../services/workspaceService";
 
 function WorkspaceDetails() {
   const { id } = useParams();
+
   const navigate = useNavigate();
 
   const [workspace, setWorkspace] = useState(null);
@@ -44,8 +46,7 @@ function WorkspaceDetails() {
       setError("");
 
       try {
-        const data =
-          await workspaceService.getById(id);
+        const data = await workspaceService.getById(id);
 
         if (!cancelled) {
           setWorkspace(data);
@@ -84,11 +85,11 @@ function WorkspaceDetails() {
   };
 
   const handleDelete = async () => {
-    const confirmed = window.confirm(
+    if (!window.confirm(
       `Permanently delete "${workspace.name}" and all its related data?`
-    );
-
-    if (!confirmed) return;
+    )) {
+      return;
+    }
 
     try {
       await workspaceService.remove(id);
@@ -101,6 +102,13 @@ function WorkspaceDetails() {
     } catch {
       toast.error("Unable to delete workspace.");
     }
+  };
+
+  const handleMemberCountChange = (count) => {
+    setWorkspace((prev) => ({
+      ...prev,
+      member_count: count,
+    }));
   };
 
   if (isLoading) {
@@ -143,31 +151,26 @@ function WorkspaceDetails() {
       label: "Snippets",
       icon: CodeXml,
       count: workspace.snippet_count,
-      description:
-        "Snippet management will be connected in Batch 4.",
+      description: "Snippet management coming soon.",
     },
     {
       id: "collections",
       label: "Collections",
       icon: Folder,
       count: workspace.collection_count,
-      description:
-        "Collections will be connected in Batch 5.",
+      description: "Collection management coming soon.",
     },
     {
       id: "members",
       label: "Members",
       icon: Users,
       count: workspace.member_count,
-      description:
-        "Team management will be connected in Batch 3.",
     },
     {
       id: "activity",
       label: "Activity",
       icon: Activity,
-      description:
-        "Activity history will be connected in Batch 8.",
+      description: "Activity history coming soon.",
     },
   ];
 
@@ -188,7 +191,6 @@ function WorkspaceDetails() {
         Back to Workspaces
       </Link>
 
-      {/* Workspace header */}
       <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 mb-7">
 
         <div className="flex flex-wrap items-start justify-between gap-5">
@@ -258,7 +260,6 @@ function WorkspaceDetails() {
 
       </div>
 
-      {/* Workspace navigation */}
       <div className="flex flex-wrap gap-2 border-b border-slate-700 pb-3 mb-6">
 
         {tabs.map((tab) => {
@@ -291,29 +292,40 @@ function WorkspaceDetails() {
 
       </div>
 
-      {/* Tab content */}
       <section className="bg-slate-800 border border-slate-700 rounded-xl p-6">
 
-        <h2 className="text-xl font-semibold mb-5">
-          {selectedTab.label}
-        </h2>
-
-        <div className="border border-dashed border-slate-600 rounded-xl py-16 px-5 text-center">
-
-          <SelectedIcon
-            size={48}
-            className="mx-auto text-indigo-400 mb-4"
+        {activeTab === "members" ? (
+          <MembersPanel
+            key={workspace.id}
+            workspace={workspace}
+            onMemberCountChange={handleMemberCountChange}
           />
+        ) : (
+          <>
 
-          <h3 className="text-lg font-semibold">
-            {selectedTab.label}
-          </h3>
+            <h2 className="text-xl font-semibold mb-5">
+              {selectedTab.label}
+            </h2>
 
-          <p className="text-sm text-slate-400 mt-3">
-            {selectedTab.description}
-          </p>
+            <div className="border border-dashed border-slate-600 rounded-xl py-16 px-5 text-center">
 
-        </div>
+              <SelectedIcon
+                size={48}
+                className="mx-auto text-indigo-400 mb-4"
+              />
+
+              <h3 className="text-lg font-semibold">
+                {selectedTab.label}
+              </h3>
+
+              <p className="text-sm text-slate-400 mt-3">
+                {selectedTab.description}
+              </p>
+
+            </div>
+
+          </>
+        )}
 
       </section>
 

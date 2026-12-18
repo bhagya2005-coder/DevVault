@@ -21,6 +21,7 @@ import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 import Workspaces from "./pages/Workspaces";
 import WorkspaceDetails from "./pages/WorkspaceDetails";
+import AcceptInvitation from "./pages/AcceptInvitation";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
 import GuestRoute from "./routes/GuestRoute";
@@ -50,9 +51,7 @@ function App() {
 
   if (isInitializing) {
     return (
-      <LoadingScreen
-        message="Restoring your session..."
-      />
+      <LoadingScreen message="Restoring your session..." />
     );
   }
 
@@ -106,13 +105,16 @@ function App() {
 
         <Routes>
 
-          {/* Public routes */}
           <Route
             path="/"
             element={<Home />}
           />
 
-          {/* Guest routes */}
+          <Route
+            path="/invite/:token"
+            element={<AcceptInvitation />}
+          />
+
           <Route element={<GuestRoute />}>
 
             <Route
@@ -127,7 +129,6 @@ function App() {
 
           </Route>
 
-          {/* Protected routes */}
           <Route element={<ProtectedRoute />}>
 
             <Route
@@ -152,7 +153,6 @@ function App() {
 
           </Route>
 
-          {/* Not found */}
           <Route
             path="*"
             element={<NotFound />}
