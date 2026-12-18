@@ -23,6 +23,7 @@ import toast from "react-hot-toast";
 import LoadingScreen from "../components/LoadingScreen";
 import WorkspaceModal from "../components/WorkspaceModal";
 import MembersPanel from "../components/MembersPanel";
+import SnippetsPanel from "../components/SnippetsPanel";
 
 import workspaceService from "../services/workspaceService";
 
@@ -111,6 +112,13 @@ function WorkspaceDetails() {
     }));
   };
 
+  const handleSnippetCountChange = (count) => {
+    setWorkspace((prev) => ({
+      ...prev,
+      snippet_count: count,
+    }));
+  };
+
   if (isLoading) {
     return (
       <LoadingScreen message="Loading workspace..." />
@@ -141,9 +149,10 @@ function WorkspaceDetails() {
     );
   }
 
-  const canEdit = ["owner", "admin"].includes(
-    workspace.role
-  );
+  const canEdit = [
+    "owner",
+    "admin",
+  ].includes(workspace.role);
 
   const tabs = [
     {
@@ -151,7 +160,6 @@ function WorkspaceDetails() {
       label: "Snippets",
       icon: CodeXml,
       count: workspace.snippet_count,
-      description: "Snippet management coming soon.",
     },
     {
       id: "collections",
@@ -294,7 +302,13 @@ function WorkspaceDetails() {
 
       <section className="bg-slate-800 border border-slate-700 rounded-xl p-6">
 
-        {activeTab === "members" ? (
+        {activeTab === "snippets" ? (
+          <SnippetsPanel
+            key={workspace.id}
+            workspace={workspace}
+            onSnippetCountChange={handleSnippetCountChange}
+          />
+        ) : activeTab === "members" ? (
           <MembersPanel
             key={workspace.id}
             workspace={workspace}

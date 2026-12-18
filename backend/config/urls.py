@@ -17,4 +17,6 @@ urlpatterns = [
     path("api/auth/", include("accounts.urls")),
 
     path("api/", include("workspaces.urls")),
+
+    path("api/", include("snippets.urls")),
 ]
