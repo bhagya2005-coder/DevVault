@@ -25,6 +25,7 @@ import WorkspaceModal from "../components/WorkspaceModal";
 import MembersPanel from "../components/MembersPanel";
 import SnippetsPanel from "../components/SnippetsPanel";
 import CollectionsPanel from "../components/CollectionsPanel";
+import ActivityPanel from "../components/ActivityPanel";
 
 import workspaceService from "../services/workspaceService";
 
@@ -36,16 +37,21 @@ function WorkspaceContent({ id }) {
   const [error, setError] = useState("");
   const [showModal, setShowModal] = useState(false);
 
-  const [activeTab, setActiveTab] = useState("snippets");
-  const [selectedCollection, setSelectedCollection] =
-    useState("");
+  const [activeTab, setActiveTab] =
+    useState("snippets");
+
+  const [
+    selectedCollection,
+    setSelectedCollection,
+  ] = useState("");
 
   useEffect(() => {
     let cancelled = false;
 
     const loadWorkspace = async () => {
       try {
-        const data = await workspaceService.getById(id);
+        const data =
+          await workspaceService.getById(id);
 
         if (!cancelled) {
           setWorkspace(data);
@@ -73,7 +79,10 @@ function WorkspaceContent({ id }) {
   }, [id]);
 
   const handleUpdate = async (data) => {
-    const updated = await workspaceService.update(id, data);
+    const updated = await workspaceService.update(
+      id,
+      data
+    );
 
     setWorkspace(updated);
 
@@ -103,22 +112,22 @@ function WorkspaceContent({ id }) {
   };
 
   const handleMemberCountChange = (count) => {
-    setWorkspace((prev) => ({
-      ...prev,
+    setWorkspace((previous) => ({
+      ...previous,
       member_count: count,
     }));
   };
 
   const handleSnippetCountChange = (count) => {
-    setWorkspace((prev) => ({
-      ...prev,
+    setWorkspace((previous) => ({
+      ...previous,
       snippet_count: count,
     }));
   };
 
   const handleCollectionCountChange = (count) => {
-    setWorkspace((prev) => ({
-      ...prev,
+    setWorkspace((previous) => ({
+      ...previous,
       collection_count: count,
     }));
   };
@@ -175,18 +184,21 @@ function WorkspaceContent({ id }) {
       icon: CodeXml,
       count: workspace.snippet_count,
     },
+
     {
       id: "collections",
       label: "Collections",
       icon: Folder,
       count: workspace.collection_count,
     },
+
     {
       id: "members",
       label: "Members",
       icon: Users,
       count: workspace.member_count,
     },
+
     {
       id: "activity",
       label: "Activity",
@@ -201,6 +213,7 @@ function WorkspaceContent({ id }) {
         className="inline-flex items-center gap-2 text-slate-400 hover:text-indigo-400 text-sm mb-6"
       >
         <ArrowLeft size={18} />
+
         Back to Workspaces
       </Link>
 
@@ -220,7 +233,8 @@ function WorkspaceContent({ id }) {
               </h1>
 
               <p className="text-slate-400 mt-2 whitespace-pre-wrap break-words">
-                {workspace.description || "No description."}
+                {workspace.description ||
+                  "No description."}
               </p>
 
               <div className="flex flex-wrap items-center gap-3 mt-4 text-sm">
@@ -242,6 +256,7 @@ function WorkspaceContent({ id }) {
                 className="flex items-center gap-2 border border-slate-600 hover:bg-slate-700 px-4 py-2 rounded-lg text-sm"
               >
                 <Pencil size={17} />
+
                 Edit
               </button>
             )}
@@ -252,6 +267,7 @@ function WorkspaceContent({ id }) {
                 className="flex items-center gap-2 border border-red-500/30 text-red-400 hover:bg-red-500/10 px-4 py-2 rounded-lg text-sm"
               >
                 <Trash2 size={17} />
+
                 Delete
               </button>
             )}
@@ -266,7 +282,9 @@ function WorkspaceContent({ id }) {
           return (
             <button
               key={tab.id}
-              onClick={() => handleTabChange(tab.id)}
+              onClick={() =>
+                handleTabChange(tab.id)
+              }
               className={`flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
                 activeTab === tab.id
                   ? "bg-indigo-600 text-white"
@@ -293,7 +311,9 @@ function WorkspaceContent({ id }) {
             key={`${workspace.id}:${selectedCollection}`}
             workspace={workspace}
             initialCollection={selectedCollection}
-            onSnippetCountChange={handleSnippetCountChange}
+            onSnippetCountChange={
+              handleSnippetCountChange
+            }
           />
         ) : activeTab === "collections" ? (
           <CollectionsPanel
@@ -302,35 +322,23 @@ function WorkspaceContent({ id }) {
             onCollectionCountChange={
               handleCollectionCountChange
             }
-            onOpenCollection={handleOpenCollection}
+            onOpenCollection={
+              handleOpenCollection
+            }
           />
         ) : activeTab === "members" ? (
           <MembersPanel
             key={workspace.id}
             workspace={workspace}
-            onMemberCountChange={handleMemberCountChange}
+            onMemberCountChange={
+              handleMemberCountChange
+            }
           />
         ) : (
-          <>
-            <h2 className="text-xl font-semibold mb-5">
-              Activity
-            </h2>
-
-            <div className="border border-dashed border-slate-600 rounded-xl py-16 px-5 text-center">
-              <Activity
-                size={48}
-                className="mx-auto text-indigo-400 mb-4"
-              />
-
-              <h3 className="text-lg font-semibold">
-                Activity History
-              </h3>
-
-              <p className="text-sm text-slate-400 mt-3">
-                Activity history coming soon.
-              </p>
-            </div>
-          </>
+          <ActivityPanel
+            key={workspace.id}
+            workspaceId={workspace.id}
+          />
         )}
       </section>
 

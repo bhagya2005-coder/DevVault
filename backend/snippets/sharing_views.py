@@ -10,6 +10,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.exceptions import PermissionDenied
 
 from workspaces.models import Workspace
+from activity.models import ActivityLog
 
 from .models import Snippet
 from .permissions import require_snippet_permission
@@ -21,8 +22,13 @@ def get_sharing_context(
     snippet_id,
     lock=False,
 ):
+    workspaces = Workspace.objects.all()
+
+    if lock:
+        workspaces = workspaces.select_for_update()
+
     workspace = get_object_or_404(
-        Workspace,
+        workspaces,
         id=workspace_id,
     )
 
@@ -63,6 +69,20 @@ def sharing_response(snippet):
     }
 
 
+def log_sharing_activity(snippet, user, action):
+    ActivityLog.objects.create(
+        workspace=snippet.workspace,
+        user=user,
+        action=action,
+        entity_type="snippet",
+        entity_id=snippet.id,
+        details={
+            "title": snippet.title,
+            "language": snippet.language,
+        },
+    )
+
+
 class SnippetSharingView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -98,6 +118,12 @@ class SnippetSharingView(APIView):
                 ]
             )
 
+            log_sharing_activity(
+                snippet,
+                request.user,
+                ActivityLog.Action.SHARING_ENABLED,
+            )
+
         return Response(
             sharing_response(snippet),
             status=status.HTTP_200_OK,
@@ -112,15 +138,22 @@ class SnippetSharingView(APIView):
             lock=True,
         )
 
-        snippet.is_public = False
-        snippet.share_token = None
+        if snippet.is_public or snippet.share_token:
+            snippet.is_public = False
+            snippet.share_token = None
 
-        snippet.save(
-            update_fields=[
-                "is_public",
-                "share_token",
-            ]
-        )
+            snippet.save(
+                update_fields=[
+                    "is_public",
+                    "share_token",
+                ]
+            )
+
+            log_sharing_activity(
+                snippet,
+                request.user,
+                ActivityLog.Action.SHARING_DISABLED,
+            )
 
         return Response(
             sharing_response(snippet),
