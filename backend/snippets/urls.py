@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import path, include
 
 from .views import (
     SnippetListCreateView,
@@ -16,6 +16,11 @@ from .version_views import (
     SnippetVersionListView,
     SnippetVersionDetailView,
     RestoreSnippetVersionView,
+)
+
+from .sharing_views import (
+    SnippetSharingView,
+    PublicSnippetView,
 )
 
 
@@ -72,5 +77,22 @@ urlpatterns = [
         "workspaces/<int:workspace_id>/snippets/<int:snippet_id>/versions/<int:version_number>/restore/",
         RestoreSnippetVersionView.as_view(),
         name="snippet-version-restore",
+    ),
+
+    path(
+        "workspaces/<int:workspace_id>/snippets/<int:snippet_id>/sharing/",
+        SnippetSharingView.as_view(),
+        name="snippet-sharing",
+    ),
+
+    path(
+        "public/snippets/<uuid:token>/",
+        PublicSnippetView.as_view(),
+        name="public-snippet",
+    ),
+
+    path(
+        "",
+        include("collaboration.urls"),
     ),
 ]

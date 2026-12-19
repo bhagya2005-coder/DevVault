@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import {
   Routes,
   Route,
+  useMatch,
 } from "react-router-dom";
 
 import {
@@ -22,6 +23,7 @@ import NotFound from "./pages/NotFound";
 import Workspaces from "./pages/Workspaces";
 import WorkspaceDetails from "./pages/WorkspaceDetails";
 import AcceptInvitation from "./pages/AcceptInvitation";
+import PublicSnippet from "./pages/PublicSnippet";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
 import GuestRoute from "./routes/GuestRoute";
@@ -29,6 +31,10 @@ import GuestRoute from "./routes/GuestRoute";
 import useAuthStore from "./store/authStore";
 
 function App() {
+  const isPublicRoute = Boolean(
+    useMatch("/share/:token")
+  );
+
   const initializeAuth = useAuthStore(
     (state) => state.initializeAuth
   );
@@ -46,8 +52,22 @@ function App() {
   );
 
   useEffect(() => {
-    void initializeAuth();
-  }, [initializeAuth]);
+    if (!isPublicRoute) {
+      void initializeAuth();
+    }
+  }, [initializeAuth, isPublicRoute]);
+
+  // Public snippet pages do not require authentication.
+  if (isPublicRoute) {
+    return (
+      <Routes>
+        <Route
+          path="/share/:token"
+          element={<PublicSnippet />}
+        />
+      </Routes>
+    );
+  }
 
   if (isInitializing) {
     return (
@@ -58,9 +78,7 @@ function App() {
   if (initializationFailed) {
     return (
       <div className="min-h-screen flex items-center justify-center px-6">
-
         <div className="max-w-md w-full bg-slate-800 border border-slate-700 rounded-xl p-8 text-center">
-
           <AlertCircle
             size={44}
             className="mx-auto text-amber-400 mb-5"
@@ -80,6 +98,7 @@ function App() {
             className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-lg font-semibold"
           >
             <RefreshCw size={18} />
+
             Retry
           </button>
 
@@ -89,21 +108,18 @@ function App() {
           >
             Continue as guest
           </button>
-
         </div>
-
       </div>
     );
   }
 
   return (
     <div className="min-h-screen flex flex-col">
-
       <Navbar />
 
       <main className="flex-1">
-
         <Routes>
+          {/* Public routes */}
 
           <Route
             path="/"
@@ -115,8 +131,9 @@ function App() {
             element={<AcceptInvitation />}
           />
 
-          <Route element={<GuestRoute />}>
+          {/* Guest routes */}
 
+          <Route element={<GuestRoute />}>
             <Route
               path="/login"
               element={<Login />}
@@ -126,11 +143,11 @@ function App() {
               path="/register"
               element={<Register />}
             />
-
           </Route>
 
-          <Route element={<ProtectedRoute />}>
+          {/* Protected routes */}
 
+          <Route element={<ProtectedRoute />}>
             <Route
               path="/dashboard"
               element={<Dashboard />}
@@ -150,18 +167,16 @@ function App() {
               path="/workspaces/:id"
               element={<WorkspaceDetails />}
             />
-
           </Route>
+
+          {/* Fallback route */}
 
           <Route
             path="*"
             element={<NotFound />}
           />
-
         </Routes>
-
       </main>
-
     </div>
   );
 }
