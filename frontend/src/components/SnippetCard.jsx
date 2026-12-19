@@ -19,11 +19,20 @@ function SnippetCard({
   onView,
   onEdit,
   onDelete,
+  onHistory,
 }) {
   const language = getLanguage(snippet.language);
 
-  const canEdit = ["owner", "admin", "editor"].includes(role);
-  const canDelete = ["owner", "admin"].includes(role);
+  const canEdit = [
+    "owner",
+    "admin",
+    "editor",
+  ].includes(role);
+
+  const canDelete = [
+    "owner",
+    "admin",
+  ].includes(role);
 
   const preview = (snippet.code || "")
     .split("\n")
@@ -33,7 +42,10 @@ function SnippetCard({
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(snippet.code);
+      await navigator.clipboard.writeText(
+        snippet.code
+      );
+
       toast.success("Code copied!");
     } catch {
       toast.error("Unable to copy code.");
@@ -75,6 +87,7 @@ function SnippetCard({
 
             <span className="flex items-center gap-1 text-xs text-slate-500">
               <User size={13} />
+
               {snippet.author_name || "Unknown author"}
             </span>
           </div>
@@ -88,6 +101,7 @@ function SnippetCard({
       {snippet.collection_name && (
         <div className="flex items-center gap-2 text-xs text-indigo-300 mt-3">
           <Folder size={15} />
+
           {snippet.collection_name}
         </div>
       )}
@@ -100,6 +114,7 @@ function SnippetCard({
               className="flex items-center gap-1 bg-slate-800 border border-slate-700 rounded-full px-2.5 py-1 text-xs text-slate-300"
             >
               <Tag size={12} />
+
               {tag.name}
             </span>
           ))}
@@ -111,12 +126,25 @@ function SnippetCard({
       </pre>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-700 mt-4 pt-4">
-        <span className="flex items-center gap-1.5 text-xs text-indigo-400">
-          <History size={15} />
+        <button
+          title="View version history"
+          onClick={() => onHistory(snippet)}
+          className="flex items-center gap-1.5 text-xs text-indigo-400 hover:text-indigo-300"
+        >
+          <History size={16} />
+
           Version {snippet.version_number || 1}
-        </span>
+        </button>
 
         <div className="flex items-center gap-3">
+          <button
+            title="Version history"
+            onClick={() => onHistory(snippet)}
+            className="text-slate-400 hover:text-indigo-400"
+          >
+            <History size={18} />
+          </button>
+
           <button
             title="View snippet"
             onClick={() => onView(snippet)}

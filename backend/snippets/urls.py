@@ -12,6 +12,12 @@ from .organization_views import (
     TagDetailView,
 )
 
+from .version_views import (
+    SnippetVersionListView,
+    SnippetVersionDetailView,
+    RestoreSnippetVersionView,
+)
+
 
 urlpatterns = [
     path(
@@ -48,5 +54,23 @@ urlpatterns = [
         "workspaces/<int:workspace_id>/tags/<int:object_id>/",
         TagDetailView.as_view(),
         name="tag-detail",
+    ),
+
+    path(
+        "workspaces/<int:workspace_id>/snippets/<int:snippet_id>/versions/",
+        SnippetVersionListView.as_view(),
+        name="snippet-version-list",
+    ),
+
+    path(
+        "workspaces/<int:workspace_id>/snippets/<int:snippet_id>/versions/<int:version_number>/",
+        SnippetVersionDetailView.as_view(),
+        name="snippet-version-detail",
+    ),
+
+    path(
+        "workspaces/<int:workspace_id>/snippets/<int:snippet_id>/versions/<int:version_number>/restore/",
+        RestoreSnippetVersionView.as_view(),
+        name="snippet-version-restore",
     ),
 ]

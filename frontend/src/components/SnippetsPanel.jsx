@@ -16,6 +16,7 @@ import toast from "react-hot-toast";
 import SnippetCard from "./SnippetCard";
 import SnippetModal from "./SnippetModal";
 import SnippetViewModal from "./SnippetViewModal";
+import VersionHistoryModal from "./VersionHistoryModal";
 
 import snippetService from "../services/snippetService";
 import organizationService from "../services/organizationService";
@@ -38,27 +39,40 @@ function SnippetsPanel({
 
   const [search, setSearch] = useState("");
   const [language, setLanguage] = useState("");
+
   const [collection, setCollection] = useState(
     String(initialCollection || "")
   );
+
   const [tag, setTag] = useState("");
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSearching, setIsSearching] = useState(false);
+
   const [error, setError] = useState("");
+  const [organizationError, setOrganizationError] =
+    useState("");
+
   const [reloadKey, setReloadKey] = useState(0);
 
   const [showModal, setShowModal] = useState(false);
   const [editingSnippet, setEditingSnippet] = useState(null);
   const [viewingSnippet, setViewingSnippet] = useState(null);
+  const [historySnippet, setHistorySnippet] = useState(null);
+
   const [deleting, setDeleting] = useState(false);
 
-  const canCreate = ["owner", "admin", "editor"].includes(
-    workspace.role
-  );
+  const canCreate = [
+    "owner",
+    "admin",
+    "editor",
+  ].includes(workspace.role);
 
   const hasFilters = Boolean(
-    search.trim() || language || collection || tag
+    search.trim() ||
+    language ||
+    collection ||
+    tag
   );
 
   useEffect(() => {
@@ -74,11 +88,14 @@ function SnippetsPanel({
           setCollections(collectionData);
           setTags(tagData);
           setTotalCount(snippetData.length);
+          setOrganizationError("");
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setError("Unable to load workspace data.");
+          setOrganizationError(
+            "Unable to load workspace data."
+          );
         }
       })
       .finally(() => {
@@ -141,7 +158,9 @@ function SnippetsPanel({
 
   const handleRetry = () => {
     setError("");
+    setOrganizationError("");
     setIsLoading(true);
+
     setReloadKey((prev) => prev + 1);
   };
 
@@ -164,8 +183,26 @@ function SnippetsPanel({
 
   const handleEdit = (snippet) => {
     setViewingSnippet(null);
+    setHistorySnippet(null);
     setEditingSnippet(snippet);
     setShowModal(true);
+  };
+
+  const handleHistory = (snippet) => {
+    setViewingSnippet(null);
+    setHistorySnippet(snippet);
+  };
+
+  const handleRestored = (updatedSnippet) => {
+    setSnippets((prev) =>
+      prev.map((item) =>
+        item.id === updatedSnippet.id
+          ? updatedSnippet
+          : item
+      )
+    );
+
+    refreshSnippets();
   };
 
   const handleSave = async (data) => {
@@ -178,9 +215,13 @@ function SnippetsPanel({
 
       toast.success("Snippet updated!");
     } else {
-      await snippetService.create(workspace.id, data);
+      await snippetService.create(
+        workspace.id,
+        data
+      );
 
       setTotalCount((prev) => prev + 1);
+
       onSnippetCountChange?.(totalCount + 1);
 
       toast.success("Snippet created!");
@@ -209,10 +250,14 @@ function SnippetsPanel({
       );
 
       setSnippets((prev) =>
-        prev.filter((item) => item.id !== snippet.id)
+        prev.filter(
+          (item) => item.id !== snippet.id
+        )
       );
 
-      setTotalCount((prev) => Math.max(0, prev - 1));
+      setTotalCount(
+        (prev) => Math.max(0, prev - 1)
+      );
 
       onSnippetCountChange?.(
         Math.max(0, totalCount - 1)
@@ -245,7 +290,7 @@ function SnippetsPanel({
     );
   }
 
-  if (error) {
+  if ((error || organizationError) && !historySnippet) {
     return (
       <div className="text-center py-10">
         <AlertCircle
@@ -253,7 +298,9 @@ function SnippetsPanel({
           className="mx-auto text-red-400 mb-3"
         />
 
-        <p className="text-red-400">{error}</p>
+        <p className="text-red-400">
+          {error || organizationError}
+        </p>
 
         <button
           onClick={handleRetry}
@@ -272,6 +319,7 @@ function SnippetsPanel({
         <div>
           <h2 className="flex items-center gap-2 text-xl font-semibold">
             <CodeXml className="text-indigo-400" />
+
             Code Snippets ({totalCount})
           </h2>
 
@@ -302,7 +350,9 @@ function SnippetsPanel({
             type="search"
             aria-label="Search snippets"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) =>
+              setSearch(e.target.value)
+            }
             placeholder="Search titles, descriptions, code or tags..."
             className="w-full bg-slate-900 border border-slate-700 rounded-lg pl-10 pr-4 py-3 text-sm outline-none focus:border-indigo-500"
           />
@@ -317,13 +367,20 @@ function SnippetsPanel({
           <select
             aria-label="Filter by language"
             value={language}
-            onChange={(e) => setLanguage(e.target.value)}
+            onChange={(e) =>
+              setLanguage(e.target.value)
+            }
             className={selectClass}
           >
-            <option value="">All Languages</option>
+            <option value="">
+              All Languages
+            </option>
 
             {languages.map((item) => (
-              <option key={item.value} value={item.value}>
+              <option
+                key={item.value}
+                value={item.value}
+              >
                 {item.label}
               </option>
             ))}
@@ -332,14 +389,24 @@ function SnippetsPanel({
           <select
             aria-label="Filter by collection"
             value={collection}
-            onChange={(e) => setCollection(e.target.value)}
+            onChange={(e) =>
+              setCollection(e.target.value)
+            }
             className={selectClass}
           >
-            <option value="">All Collections</option>
-            <option value="unassigned">Unassigned</option>
+            <option value="">
+              All Collections
+            </option>
+
+            <option value="unassigned">
+              Unassigned
+            </option>
 
             {collections.map((item) => (
-              <option key={item.id} value={item.id}>
+              <option
+                key={item.id}
+                value={item.id}
+              >
                 {item.name}
               </option>
             ))}
@@ -348,13 +415,18 @@ function SnippetsPanel({
           <select
             aria-label="Filter by tag"
             value={tag}
-            onChange={(e) => setTag(e.target.value)}
+            onChange={(e) =>
+              setTag(e.target.value)
+            }
             className={selectClass}
           >
             <option value="">All Tags</option>
 
             {tags.map((item) => (
-              <option key={item.id} value={item.id}>
+              <option
+                key={item.id}
+                value={item.id}
+              >
                 {item.name}
               </option>
             ))}
@@ -434,6 +506,7 @@ function SnippetsPanel({
               onView={setViewingSnippet}
               onEdit={handleEdit}
               onDelete={handleDelete}
+              onHistory={handleHistory}
             />
           ))}
         </div>
@@ -445,7 +518,9 @@ function SnippetsPanel({
           collections={collections}
           tags={tags}
           defaultCollection={
-            collection === "unassigned" ? "" : collection
+            collection === "unassigned"
+              ? ""
+              : collection
           }
           onClose={() => setShowModal(false)}
           onSave={handleSave}
@@ -458,6 +533,16 @@ function SnippetsPanel({
           role={workspace.role}
           onClose={() => setViewingSnippet(null)}
           onEdit={handleEdit}
+        />
+      )}
+
+      {historySnippet && (
+        <VersionHistoryModal
+          workspaceId={workspace.id}
+          snippet={historySnippet}
+          role={workspace.role}
+          onClose={() => setHistorySnippet(null)}
+          onRestored={handleRestored}
         />
       )}
     </div>
