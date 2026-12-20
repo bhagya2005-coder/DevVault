@@ -13,6 +13,15 @@ role-based collaborative workspaces.
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Tests](https://img.shields.io/badge/Automated_Tests-55_Passed-brightgreen)
 
+## Live Demo
+
+- **Frontend:** [DevVault Live Application](https://dev-vault-kohl.vercel.app)
+- **Backend:** [API Health Check](https://devvault-backend-f1do.onrender.com/api/health/)
+- **Deployment:** Vercel + Render + Neon PostgreSQL
+
+> The backend uses Render's free hosting plan.
+> The first request after inactivity may take a minute or longer.
+
 ## Problem Statement
 
 Developers frequently reuse code across multiple projects.
@@ -635,10 +644,12 @@ Latest recorded verification results:
 - Additional automated integration tests.
 
 ## Project Status
+- Core application development is complete.
+- All 55 automated backend tests have passed.
+- Frontend linting and production build verification are complete.
+- Frontend is successfully deployed on Vercel.
+- Backend is successfully deployed on Render.
+- Production database is hosted on Neon PostgreSQL.
+- Live application functionality has been manually verified.
 
-Core application development is complete.
-
-Local functional testing, automated backend tests and frontend
-production build verification have been completed.
-
-Production deployment is pending.
+**Status: Completed and Live**
