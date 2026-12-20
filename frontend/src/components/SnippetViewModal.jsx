@@ -1,4 +1,8 @@
-import { lazy, Suspense, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useState,
+} from "react";
 
 import {
   X,
@@ -20,14 +24,18 @@ import { getLanguage } from "../constants/languages";
 
 import CommentsPanel from "./CommentsPanel";
 import ShareSnippetModal from "./ShareSnippetModal";
+import BookmarkButton from "./BookmarkButton";
 
-const CodeEditor = lazy(() => import("./CodeEditor"));
+const CodeEditor = lazy(
+  () => import("./CodeEditor")
+);
 
 function SnippetViewModal({
   snippet,
   role,
   onClose,
   onEdit,
+  onBookmarkChange,
 }) {
   const [showShareModal, setShowShareModal] =
     useState(false);
@@ -38,14 +46,22 @@ function SnippetViewModal({
     typeof onEdit === "function" &&
     ["owner", "admin", "editor"].includes(role);
 
-  const canShare = ["owner", "admin"].includes(role);
+  const canShare = [
+    "owner",
+    "admin",
+  ].includes(role);
 
   const formatDate = (date) =>
-    date ? new Date(date).toLocaleString() : "Unknown";
+    date
+      ? new Date(date).toLocaleString()
+      : "Unknown";
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(snippet.code);
+      await navigator.clipboard.writeText(
+        snippet.code
+      );
+
       toast.success("Code copied!");
     } catch {
       toast.error("Unable to copy code.");
@@ -62,13 +78,18 @@ function SnippetViewModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby="snippet-view-title"
-          onClick={(event) => event.stopPropagation()}
+          onClick={(event) =>
+            event.stopPropagation()
+          }
           className="w-full max-w-5xl max-h-[94vh] overflow-y-auto bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl"
         >
           <div className="flex items-start justify-between gap-4 p-6 border-b border-slate-700">
             <div className="flex items-start gap-3 min-w-0">
               <div className="bg-indigo-500/10 rounded-xl p-3 shrink-0">
-                <CodeXml size={25} className="text-indigo-400" />
+                <CodeXml
+                  size={25}
+                  className="text-indigo-400"
+                />
               </div>
 
               <div className="min-w-0">
@@ -82,7 +103,9 @@ function SnippetViewModal({
                 <div className="flex flex-wrap items-center gap-3 mt-2">
                   <span
                     className="text-sm"
-                    style={{ color: language.color }}
+                    style={{
+                      color: language.color,
+                    }}
                   >
                     {language.label}
                   </span>
@@ -90,7 +113,8 @@ function SnippetViewModal({
                   <span className="flex items-center gap-1.5 text-xs text-slate-400">
                     <History size={14} />
 
-                    Version {snippet.version_number || 1}
+                    Version{" "}
+                    {snippet.version_number || 1}
                   </span>
                 </div>
               </div>
@@ -121,7 +145,8 @@ function SnippetViewModal({
               <span className="flex items-center gap-2">
                 <User size={15} />
 
-                {snippet.author_name || "Unknown author"}
+                {snippet.author_name ||
+                  "Unknown author"}
               </span>
 
               <span className="flex items-center gap-2">
@@ -140,7 +165,8 @@ function SnippetViewModal({
                 </div>
 
                 <p className="text-sm text-indigo-300">
-                  {snippet.collection_name || "Unassigned"}
+                  {snippet.collection_name ||
+                    "Unassigned"}
                 </p>
               </div>
 
@@ -175,10 +201,19 @@ function SnippetViewModal({
                 Source Code
               </h3>
 
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
+                <BookmarkButton
+                  key={snippet.id}
+                  workspaceId={snippet.workspace}
+                  snippetId={snippet.id}
+                  onChange={onBookmarkChange}
+                />
+
                 {canShare && (
                   <button
-                    onClick={() => setShowShareModal(true)}
+                    onClick={() =>
+                      setShowShareModal(true)
+                    }
                     className="flex items-center gap-2 bg-indigo-600/10 hover:bg-indigo-600/20 border border-indigo-500/20 text-indigo-400 rounded-lg px-3 py-2 text-sm"
                   >
                     <Share2 size={16} />
@@ -219,7 +254,8 @@ function SnippetViewModal({
             </Suspense>
 
             <p className="text-xs text-slate-500 mt-3">
-              Last updated: {formatDate(snippet.updated_at)}
+              Last updated:{" "}
+              {formatDate(snippet.updated_at)}
             </p>
 
             <CommentsPanel
@@ -255,7 +291,9 @@ function SnippetViewModal({
       {showShareModal && (
         <ShareSnippetModal
           snippet={snippet}
-          onClose={() => setShowShareModal(false)}
+          onClose={() =>
+            setShowShareModal(false)
+          }
         />
       )}
     </>

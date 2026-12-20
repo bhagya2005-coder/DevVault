@@ -24,6 +24,7 @@ import Workspaces from "./pages/Workspaces";
 import WorkspaceDetails from "./pages/WorkspaceDetails";
 import AcceptInvitation from "./pages/AcceptInvitation";
 import PublicSnippet from "./pages/PublicSnippet";
+import Bookmarks from "./pages/Bookmarks";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
 import GuestRoute from "./routes/GuestRoute";
@@ -57,7 +58,6 @@ function App() {
     }
   }, [initializeAuth, isPublicRoute]);
 
-  // Public snippet pages do not require authentication.
   if (isPublicRoute) {
     return (
       <Routes>
@@ -89,8 +89,8 @@ function App() {
           </h1>
 
           <p className="text-slate-400 mt-3 mb-6">
-            Check your internet connection or backend
-            server and try again.
+            Check your internet connection or
+            backend server and try again.
           </p>
 
           <button
@@ -119,8 +119,6 @@ function App() {
 
       <main className="flex-1">
         <Routes>
-          {/* Public routes */}
-
           <Route
             path="/"
             element={<Home />}
@@ -130,8 +128,6 @@ function App() {
             path="/invite/:token"
             element={<AcceptInvitation />}
           />
-
-          {/* Guest routes */}
 
           <Route element={<GuestRoute />}>
             <Route
@@ -144,8 +140,6 @@ function App() {
               element={<Register />}
             />
           </Route>
-
-          {/* Protected routes */}
 
           <Route element={<ProtectedRoute />}>
             <Route
@@ -167,9 +161,12 @@ function App() {
               path="/workspaces/:id"
               element={<WorkspaceDetails />}
             />
-          </Route>
 
-          {/* Fallback route */}
+            <Route
+              path="/bookmarks"
+              element={<Bookmarks />}
+            />
+          </Route>
 
           <Route
             path="*"
