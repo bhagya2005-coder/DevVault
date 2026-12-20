@@ -5,7 +5,7 @@ const config = {
   headers: {
     "Content-Type": "application/json",
   },
-  timeout: 10000,
+  timeout: import.meta.env.PROD ? 120000 : 10000,
 };
 
 // Authentication requests bypass automatic refresh.
