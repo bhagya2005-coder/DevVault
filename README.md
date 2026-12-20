@@ -570,20 +570,45 @@ Latest recorded verification results:
 
 ## Application Screenshots
 
-Screenshots will be added for:
+### 1. Home Page
 
-- Home page
-- Authentication
-- Dashboard
-- Workspaces
-- Snippet editor
-- Version comparison
-- Collections and tags
-- Team management
-- Comments
-- Personal bookmarks
-- Public sharing
-- Activity history
+![Home Page](docs/screenshots/home.png)
+
+### 2. Authentication
+
+![Login Page](docs/screenshots/login.png)
+
+### 3. Dashboard
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+### 4. Workspace Management
+
+![Workspaces](docs/screenshots/workspaces.png)
+
+### 5. Code Snippet Editor
+
+![Snippet Editor](docs/screenshots/snippet-editor.png)
+
+### 6. Team Management
+
+![Team Management](docs/screenshots/teammanagement.png)
+
+### 7. Version History
+
+![Version History](docs/screenshots/versionhistory.png)
+
+### 8. Public Snippet Sharing
+
+![Public Sharing](docs/screenshots/public-sharing.png)
+
+### 9. Personal Bookmarks
+
+![Bookmarks](docs/screenshots/bookmarks.png)
+
+### 10. Activity History
+
+![Activity History](docs/screenshots/activity.png)
 
 ## Known Limitations
 
